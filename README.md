@@ -1,7 +1,7 @@
 # style-observer-playground
 
 A browser test playground for investigating `MutationObserver` behaviour on `<style>` elements and their associated `CSSStyleSheet` objects.
-
+11
 ## Purpose
 
 This project was created to explore and document how browsers handle `MutationObserver` when watching a `<style>` element for CSS rule changes — specifically comparing behaviour between Firefox and Chromium-based browsers.
