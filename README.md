@@ -15,6 +15,7 @@ The core question: does a `MutationObserver` with `{ childList: true }` fire whe
 | `index.html` | Main test page with a step-by-step UI and event log |
 | `mutation-observer-test.js` | Test logic: sets up observers and exposes test functions |
 | `minimal-test.html` | Stripped-down self-contained version, useful for filing bug reports |
+| `CHANGELOG.md` | Log of notable changes to the project |
 
 ## How to use
 
