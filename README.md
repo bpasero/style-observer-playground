@@ -1,75 +1,40 @@
-# MutationObserver HTMLStyleSheet Bug Report
+# style-observer-playground
 
-This playground demonstrates an issue with Firefox where `MutationObserver` cannot observe changes to `HTMLStyleSheet` objects using `{ childList: true }` options.
+A browser test playground for investigating `MutationObserver` behaviour on `<style>` elements and their associated `CSSStyleSheet` objects.
+11
+## Purpose
 
-## Problem Description
+This project was created to explore and document how browsers handle `MutationObserver` when watching a `<style>` element for CSS rule changes — specifically comparing behaviour between Firefox and Chromium-based browsers.
 
-In Firefox, attempting to create a `MutationObserver` on a `HTMLStyleSheet` object and observe changes to its content (CSS rules) using `{ childList: true }` does not work as expected. The observer does not fire when CSS rules are added, removed, or modified through the CSS Object Model (CSSOM) APIs.
-
-## Test Environment
-
-- **Firefox**: Bug is present
-- **Chrome**: May work differently (needs verification)
-- **Safari**: May work differently (needs verification)
+The core question: does a `MutationObserver` with `{ childList: true }` fire when the text content of a `<style>` element changes via `innerText`?
 
 ## Files
 
-- `index.html` - Main test page with comprehensive UI
-- `mutation-observer-test.js` - Test implementation with multiple scenarios
-- `minimal-test.html` - Simplified version for bug reports
-- `README.md` - This file
+| File | Description |
+|------|-------------|
+| `index.html` | Main test page with a step-by-step UI and event log |
+| `mutation-observer-test.js` | Test logic: sets up observers and exposes test functions |
+| `minimal-test.html` | Stripped-down self-contained version, useful for filing bug reports |
+| `CHANGELOG.md` | Log of notable changes to the project |
 
-## How to Use
+## How to use
 
-1. Open `index.html` in Firefox
-2. Open the browser's Developer Console (F12)
-3. Click the test buttons to modify the stylesheet
-4. Observe that the StyleSheet MutationObserver does not fire events
-5. Compare behavior with other browsers
+1. Open `index.html` (or `minimal-test.html`) directly in a browser — no build step required.
+2. Click **Create Test Stylesheet** to dynamically create a `<style>` element and attach a `MutationObserver` to it.
+3. Use the test buttons to mutate the stylesheet via `innerText` and watch whether the observer fires.
+4. Check the **Event Log** on the page and the browser DevTools console for results.
 
-## Test Scenarios
+## Test scenarios
 
-The playground tests multiple ways of modifying stylesheets:
+- **Add CSS Rule** — appends a new rule by rewriting `innerText`
+- **Remove CSS Rule** — removes the last dynamic rule via `innerText`
+- **Modify Existing Rule** — changes a property value in an existing rule via `innerText`
+- **Insert Rule** — prepends a rule via `innerText`
+- **Delete Rule** — removes the first non-base rule via `innerText`
+- **Modify Style Element Text** — replaces the entire `innerText` with new CSS
 
-1. **insertRule()** - Adding CSS rules via CSSOM
-2. **deleteRule()** - Removing CSS rules via CSSOM  
-3. **Rule modification** - Changing existing rule properties
-4. **Direct text modification** - Changing the style element's textContent
+## Findings
 
-## Expected vs Actual Behavior
+Modifying a `<style>` element's `innerText` **does** trigger a `MutationObserver` with `{ childList: true }` because it replaces the text node child of the element. This works consistently across browsers.
 
-### Expected
-- MutationObserver should fire when CSS rules are added/removed/modified
-- `mutation.type` should be `'childList'` for rule additions/removals
-- `addedNodes`/`removedNodes` should contain information about changed rules
-
-### Actual (Firefox)
-- MutationObserver does not fire for stylesheet content changes
-- Only fires for direct text content changes to the `<style>` element itself
-- CSSOM modifications (insertRule, deleteRule, etc.) are not detected
-
-## Bug Report Information
-
-**Summary**: MutationObserver with `{ childList: true }` does not observe HTMLStyleSheet changes in Firefox
-
-**Steps to Reproduce**:
-1. Create a `<style>` element in HTML
-2. Get reference to its `sheet` property (HTMLStyleSheet)
-3. Create MutationObserver with `{ childList: true }` on the stylesheet
-4. Use `insertRule()` or `deleteRule()` to modify the stylesheet
-5. Observe that MutationObserver callback is not called
-
-**Expected Result**: MutationObserver should fire when rules are added/removed
-
-**Actual Result**: MutationObserver does not fire for CSSOM changes
-
-## Browser Specifications
-
-According to the DOM specification, StyleSheet objects should be observable by MutationObserver when their child rules change, as CSS rules are considered child nodes of the stylesheet in the CSSOM.
-
-## Related APIs
-
-- [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)
-- [CSSStyleSheet.insertRule()](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/insertRule)
-- [CSSStyleSheet.deleteRule()](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/deleteRule)
-- [CSS Object Model (CSSOM)](https://www.w3.org/TR/cssom-1/)
+Using the CSSOM APIs (`insertRule()`, `deleteRule()`) directly on the `CSSStyleSheet` object does **not** trigger the observer — those mutations happen at the CSSOM level, not in the DOM.
